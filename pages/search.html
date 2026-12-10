@@ -1,0 +1,368 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Search | AI IT Buddy</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      background: #f4f6fb;
+      color: #202536;
+      min-height: 100vh;
+    }
+
+    body.dark {
+      background: #151923;
+      color: #f1f3f8;
+    }
+
+    .sidebar {
+      width: 245px;
+      height: 100vh;
+      position: fixed;
+      top: 0;
+      left: 0;
+      background: #202b43;
+      color: white;
+      padding: 25px 15px;
+      transition: 0.3s;
+      z-index: 10;
+    }
+
+    .brand {
+      font-size: 22px;
+      font-weight: bold;
+      margin: 5px 10px 30px;
+    }
+
+    .sidebar a,
+    .sidebar button {
+      display: block;
+      width: 100%;
+      padding: 13px 15px;
+      margin: 5px 0;
+      border: none;
+      border-radius: 8px;
+      color: #dce4f5;
+      background: transparent;
+      text-decoration: none;
+      text-align: left;
+      font-size: 15px;
+      cursor: pointer;
+    }
+
+    .sidebar a:hover,
+    .sidebar button:hover,
+    .sidebar a.active {
+      background: #344563;
+      color: white;
+    }
+
+    .main {
+      margin-left: 245px;
+      padding: 30px;
+      transition: 0.3s;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      margin-bottom: 30px;
+    }
+
+    .menu-btn {
+      border: none;
+      background: #202b43;
+      color: white;
+      padding: 10px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 20px;
+    }
+
+    h1 {
+      font-size: 27px;
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      color: #737d91;
+      margin-bottom: 25px;
+    }
+
+    body.dark .subtitle {
+      color: #aeb8ca;
+    }
+
+    .search-box {
+      background: white;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 3px 12px #0000000d;
+      margin-bottom: 25px;
+    }
+
+    body.dark .search-box,
+    body.dark .result {
+      background: #222a39;
+      color: #f1f3f8;
+    }
+
+    .search-row {
+      display: flex;
+      gap: 10px;
+    }
+
+    input {
+      flex: 1;
+      min-width: 0;
+      padding: 14px;
+      border: 1px solid #d8deea;
+      border-radius: 8px;
+      font-size: 15px;
+      outline: none;
+    }
+
+    button.search-btn {
+      padding: 0 22px;
+      border: none;
+      border-radius: 8px;
+      background: #4169e1;
+      color: white;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .result {
+      background: white;
+      padding: 18px;
+      border-radius: 10px;
+      margin-bottom: 12px;
+      cursor: pointer;
+      box-shadow: 0 2px 8px #0000000a;
+    }
+
+    .result:hover {
+      outline: 2px solid #4169e1;
+    }
+
+    .result-title {
+      font-weight: bold;
+      margin-bottom: 8px;
+    }
+
+    .result-text {
+      color: #737d91;
+      overflow-wrap: anywhere;
+    }
+
+    body.dark .result-text {
+      color: #bac4d6;
+    }
+
+    .empty {
+      padding: 25px;
+      text-align: center;
+      color: #737d91;
+      background: white;
+      border-radius: 10px;
+    }
+
+    body.dark .empty {
+      background: #222a39;
+      color: #bac4d6;
+    }
+
+    .sidebar.closed {
+      left: -245px;
+    }
+
+    .main.expanded {
+      margin-left: 0;
+    }
+
+    @media (max-width: 700px) {
+      .sidebar {
+        left: -245px;
+      }
+
+      .sidebar.open {
+        left: 0;
+      }
+
+      .main {
+        margin-left: 0;
+        padding: 20px;
+      }
+
+      .search-row {
+        flex-direction: column;
+      }
+
+      button.search-btn {
+        padding: 13px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">AI IT Buddy</div>
+
+    <a href="dashboard.html">Dashboard</a>
+    <a href="chat.html">New Chat</a>
+    <a href="search.html" class="active">Search</a>
+    <a href="history.html">Chat History</a>
+    <a href="guide.html">Troubleshooting Guide</a>
+    <a href="support.html">Contact IT Support</a>
+    <a href="setting.html">Settings</a>
+
+    <button onclick="toggleTheme()">Dark / Light Mode</button>
+    <button onclick="logout()">Logout</button>
+  </aside>
+
+  <main class="main" id="main">
+
+    <div class="topbar">
+      <button class="menu-btn" onclick="toggleMenu()">☰</button>
+      <div>
+        <h1>Search Conversations</h1>
+        <p class="subtitle">Find messages from your previous chats.</p>
+      </div>
+    </div>
+
+    <section class="search-box">
+      <div class="search-row">
+        <input
+          type="text"
+          id="searchInput"
+          placeholder="Search messages..."
+          onkeydown="if(event.key === 'Enter') searchChats()"
+        >
+        <button class="search-btn" onclick="searchChats()">Search</button>
+      </div>
+    </section>
+
+    <h3 style="margin-bottom: 15px;">Search Results</h3>
+    <div id="results">
+      <div class="empty">Enter a word or phrase to search your conversations.</div>
+    </div>
+
+  </main>
+
+  <script>
+    // Load saved theme
+    const savedTheme = localStorage.getItem("aiITBuddyTheme");
+
+    if (savedTheme === "dark") {
+      document.body.classList.add("dark");
+    }
+
+    function toggleMenu() {
+      const sidebar = document.getElementById("sidebar");
+      const main = document.getElementById("main");
+
+      if (window.innerWidth <= 700) {
+        sidebar.classList.toggle("open");
+      } else {
+        sidebar.classList.toggle("closed");
+        main.classList.toggle("expanded");
+      }
+    }
+
+    function toggleTheme() {
+      document.body.classList.toggle("dark");
+
+      const theme = document.body.classList.contains("dark")
+        ? "dark"
+        : "light";
+
+      localStorage.setItem("aiITBuddyTheme", theme);
+    }
+
+    function logout() {
+      localStorage.removeItem("aiItBuddyCurrentUser");
+      localStorage.removeItem("aiITBuddyLoggedIn");
+      window.location.href = "login.html";
+    }
+
+    function searchChats() {
+      const keyword = document
+        .getElementById("searchInput")
+        .value.trim()
+        .toLowerCase();
+
+      const resultsContainer = document.getElementById("results");
+      resultsContainer.innerHTML = "";
+
+      if (!keyword) {
+        resultsContainer.innerHTML =
+          '<div class="empty">Please enter a search word.</div>';
+        return;
+      }
+
+      const chats = JSON.parse(
+        localStorage.getItem("aiITBuddyChats") || "{}"
+      );
+
+      let found = 0;
+
+      Object.keys(chats).forEach(chatId => {
+        const messages = chats[chatId];
+
+        if (!Array.isArray(messages)) return;
+
+        messages.forEach(message => {
+          const messageText = message.text || "";
+
+          if (messageText.toLowerCase().includes(keyword)) {
+            found++;
+
+            const result = document.createElement("div");
+            result.className = "result";
+
+            const title = document.createElement("div");
+            title.className = "result-title";
+            title.textContent =
+              message.sender === "user"
+                ? "Your message"
+                : "AI IT Buddy response";
+
+            const preview = document.createElement("div");
+            preview.className = "result-text";
+            preview.textContent = messageText;
+
+            result.appendChild(title);
+            result.appendChild(preview);
+
+            result.onclick = function() {
+              localStorage.setItem("aiITBuddyActiveChat", chatId);
+              window.location.href = "chat.html";
+            };
+
+            resultsContainer.appendChild(result);
+          }
+        });
+      });
+
+      if (found === 0) {
+        resultsContainer.innerHTML =
+          '<div class="empty">No matching messages found.</div>';
+      }
+    }
+  </script>
+
+</body>
+</html>

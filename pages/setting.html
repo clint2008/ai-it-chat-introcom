@@ -1,0 +1,410 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Settings | AI IT Buddy</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      background: #f4f6fb;
+      color: #202536;
+      min-height: 100vh;
+    }
+
+    body.dark {
+      background: #151923;
+      color: #f1f3f8;
+    }
+
+    .sidebar {
+      width: 245px;
+      height: 100vh;
+      position: fixed;
+      top: 0;
+      left: 0;
+      background: #202b43;
+      color: white;
+      padding: 25px 15px;
+      transition: 0.3s;
+      z-index: 10;
+    }
+
+    .brand {
+      font-size: 22px;
+      font-weight: bold;
+      margin: 5px 10px 30px;
+    }
+
+    .sidebar a,
+    .sidebar button {
+      display: block;
+      width: 100%;
+      padding: 13px 15px;
+      margin: 5px 0;
+      border: none;
+      border-radius: 8px;
+      color: #dce4f5;
+      background: transparent;
+      text-decoration: none;
+      text-align: left;
+      font-size: 15px;
+      cursor: pointer;
+    }
+
+    .sidebar a:hover,
+    .sidebar button:hover,
+    .sidebar a.active {
+      background: #344563;
+      color: white;
+    }
+
+    .main {
+      margin-left: 245px;
+      padding: 30px;
+      transition: 0.3s;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      margin-bottom: 30px;
+    }
+
+    .menu-btn {
+      border: none;
+      background: #202b43;
+      color: white;
+      padding: 10px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 20px;
+    }
+
+    h1 {
+      font-size: 27px;
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      color: #737d91;
+    }
+
+    body.dark .subtitle {
+      color: #aeb8ca;
+    }
+
+    .settings-card {
+      background: white;
+      max-width: 750px;
+      padding: 25px;
+      margin-bottom: 20px;
+      border-radius: 12px;
+      box-shadow: 0 3px 12px #0000000d;
+    }
+
+    body.dark .settings-card {
+      background: #222a39;
+      color: #f1f3f8;
+    }
+
+    .settings-card h2 {
+      font-size: 19px;
+      margin-bottom: 18px;
+    }
+
+    .profile-row {
+      margin-bottom: 16px;
+    }
+
+    .profile-row label {
+      display: block;
+      font-weight: bold;
+      margin-bottom: 7px;
+    }
+
+    .profile-row input {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #d8deea;
+      border-radius: 8px;
+      font-size: 15px;
+    }
+
+    body.dark .profile-row input {
+      background: #151923;
+      border-color: #46516a;
+      color: white;
+    }
+
+    .theme-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .theme-btn,
+    .save-btn,
+    .logout-btn {
+      border: none;
+      padding: 11px 17px;
+      border-radius: 8px;
+      color: white;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .theme-btn,
+    .save-btn {
+      background: #4169e1;
+    }
+
+    .logout-btn {
+      background: #dc4545;
+    }
+
+    .message {
+      margin-top: 12px;
+      color: #26834b;
+      display: none;
+    }
+
+    body.dark .message {
+      color: #79d99b;
+    }
+
+    .sidebar.closed {
+      left: -245px;
+    }
+
+    .main.expanded {
+      margin-left: 0;
+    }
+
+    @media (max-width: 700px) {
+      .sidebar {
+        left: -245px;
+      }
+
+      .sidebar.open {
+        left: 0;
+      }
+
+      .main {
+        margin-left: 0;
+        padding: 20px;
+      }
+
+      .theme-row {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">AI IT Buddy</div>
+
+    <a href="dashboard.html">Dashboard</a>
+    <a href="chat.html">New Chat</a>
+    <a href="search.html">Search</a>
+    <a href="history.html">Chat History</a>
+    <a href="guide.html">Troubleshooting Guide</a>
+    <a href="support.html">Contact IT Support</a>
+    <a href="setting.html" class="active">Settings</a>
+
+    <button onclick="toggleTheme()">Dark / Light Mode</button>
+    <button onclick="logout()">Logout</button>
+  </aside>
+
+  <main class="main" id="main">
+
+    <div class="topbar">
+      <button class="menu-btn" onclick="toggleMenu()">☰</button>
+
+      <div>
+        <h1>Settings</h1>
+        <p class="subtitle">
+          Manage your profile and application preferences.
+        </p>
+      </div>
+    </div>
+
+    <section class="settings-card">
+      <h2>Profile Information</h2>
+
+      <div class="profile-row">
+        <label for="fullName">Full Name</label>
+        <input type="text" id="fullName" placeholder="Your full name">
+      </div>
+
+      <div class="profile-row">
+        <label for="email">Email Address</label>
+        <input type="email" id="email" placeholder="Your email address" disabled>
+      </div>
+
+      <button class="save-btn" onclick="saveProfile()">
+        Save Changes
+      </button>
+
+      <p class="message" id="profileMessage">
+        Profile information updated!
+      </p>
+    </section>
+
+    <section class="settings-card">
+      <h2>Appearance</h2>
+
+      <div class="theme-row">
+        <div>
+          <strong>Dark / Light Mode</strong>
+          <p class="subtitle">Choose the appearance of AI IT Buddy.</p>
+        </div>
+
+        <button class="theme-btn" onclick="toggleTheme()">
+          Change Theme
+        </button>
+      </div>
+    </section>
+
+    <section class="settings-card">
+      <h2>Account</h2>
+      <p class="subtitle" style="margin-bottom: 18px;">
+        Sign out of your AI IT Buddy account on this device.
+      </p>
+
+      <button class="logout-btn" onclick="logout()">
+        Logout
+      </button>
+    </section>
+
+    <section class="settings-card">
+      <h2>About AI IT Buddy</h2>
+      <p class="subtitle">
+        AI IT Buddy is a student-focused IT Help Desk prototype
+        designed to provide basic technical support and troubleshooting
+        guidance.
+      </p>
+      <p class="subtitle" style="margin-top: 12px;">
+        Version 1.0 — Student Project Prototype
+      </p>
+    </section>
+
+  </main>
+
+  <script>
+    // Load saved theme
+    const savedTheme = localStorage.getItem("aiITBuddyTheme");
+
+    if (savedTheme === "dark") {
+      document.body.classList.add("dark");
+    }
+
+    function toggleMenu() {
+      const sidebar = document.getElementById("sidebar");
+      const main = document.getElementById("main");
+
+      if (window.innerWidth <= 700) {
+        sidebar.classList.toggle("open");
+      } else {
+        sidebar.classList.toggle("closed");
+        main.classList.toggle("expanded");
+      }
+    }
+
+    function toggleTheme() {
+      document.body.classList.toggle("dark");
+
+      const theme = document.body.classList.contains("dark")
+        ? "dark"
+        : "light";
+
+      localStorage.setItem("aiITBuddyTheme", theme);
+    }
+
+    function logout() {
+      localStorage.removeItem("aiItBuddyCurrentUser");
+      localStorage.removeItem("aiITBuddyLoggedIn");
+      window.location.href = "login.html";
+    }
+
+    function loadProfile() {
+      const currentUser = JSON.parse(
+        localStorage.getItem("aiItBuddyCurrentUser") || "null"
+      );
+
+      if (currentUser) {
+        document.getElementById("fullName").value =
+          currentUser.fullName || "";
+
+        document.getElementById("email").value =
+          currentUser.email || "";
+      }
+    }
+
+    function saveProfile() {
+      const currentUser = JSON.parse(
+        localStorage.getItem("aiItBuddyCurrentUser") || "null"
+      );
+
+      if (!currentUser) {
+        alert("Please log in first.");
+        return;
+      }
+
+      const newName = document
+        .getElementById("fullName")
+        .value.trim();
+
+      if (!newName) {
+        alert("Please enter your name.");
+        return;
+      }
+
+      currentUser.fullName = newName;
+
+      localStorage.setItem(
+        "aiItBuddyCurrentUser",
+        JSON.stringify(currentUser)
+      );
+
+      // Also update the registered account name
+      const users = JSON.parse(
+        localStorage.getItem("aiItBuddyUsers") || "[]"
+      );
+
+      const userIndex = users.findIndex(
+        user => user.email === currentUser.email
+      );
+
+      if (userIndex !== -1) {
+        users[userIndex].fullName = newName;
+
+        localStorage.setItem(
+          "aiItBuddyUsers",
+          JSON.stringify(users)
+        );
+      }
+
+      document.getElementById("profileMessage").style.display =
+        "block";
+    }
+
+    loadProfile();
+  </script>
+
+</body>
+</html>

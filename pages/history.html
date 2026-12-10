@@ -1,0 +1,386 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chat History | AI IT Buddy</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      background: #f4f6fb;
+      color: #202536;
+      min-height: 100vh;
+    }
+
+    body.dark {
+      background: #151923;
+      color: #f1f3f8;
+    }
+
+    .sidebar {
+      width: 245px;
+      height: 100vh;
+      position: fixed;
+      top: 0;
+      left: 0;
+      background: #202b43;
+      color: white;
+      padding: 25px 15px;
+      transition: 0.3s;
+      z-index: 10;
+    }
+
+    .brand {
+      font-size: 22px;
+      font-weight: bold;
+      margin: 5px 10px 30px;
+    }
+
+    .sidebar a,
+    .sidebar button {
+      display: block;
+      width: 100%;
+      padding: 13px 15px;
+      margin: 5px 0;
+      border: none;
+      border-radius: 8px;
+      color: #dce4f5;
+      background: transparent;
+      text-decoration: none;
+      text-align: left;
+      font-size: 15px;
+      cursor: pointer;
+    }
+
+    .sidebar a:hover,
+    .sidebar button:hover,
+    .sidebar a.active {
+      background: #344563;
+      color: white;
+    }
+
+    .main {
+      margin-left: 245px;
+      padding: 30px;
+      transition: 0.3s;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      margin-bottom: 30px;
+    }
+
+    .menu-btn {
+      border: none;
+      background: #202b43;
+      color: white;
+      padding: 10px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 20px;
+    }
+
+    h1 {
+      font-size: 27px;
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      color: #737d91;
+    }
+
+    body.dark .subtitle {
+      color: #aeb8ca;
+    }
+
+    .history-list {
+      margin-top: 25px;
+    }
+
+    .history-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 15px;
+      background: white;
+      padding: 20px;
+      margin-bottom: 12px;
+      border-radius: 10px;
+      box-shadow: 0 2px 8px #0000000a;
+    }
+
+    body.dark .history-item,
+    body.dark .empty {
+      background: #222a39;
+      color: #f1f3f8;
+    }
+
+    .history-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .history-title {
+      font-weight: bold;
+      margin-bottom: 8px;
+    }
+
+    .history-preview {
+      color: #737d91;
+      overflow-wrap: anywhere;
+      font-size: 14px;
+    }
+
+    body.dark .history-preview {
+      color: #bac4d6;
+    }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .open-btn,
+    .delete-btn {
+      border: none;
+      padding: 10px 13px;
+      border-radius: 7px;
+      cursor: pointer;
+      color: white;
+    }
+
+    .open-btn {
+      background: #4169e1;
+    }
+
+    .delete-btn {
+      background: #dc4545;
+    }
+
+    .empty {
+      background: white;
+      padding: 30px;
+      text-align: center;
+      border-radius: 10px;
+      color: #737d91;
+    }
+
+    .sidebar.closed {
+      left: -245px;
+    }
+
+    .main.expanded {
+      margin-left: 0;
+    }
+
+    @media (max-width: 700px) {
+      .sidebar {
+        left: -245px;
+      }
+
+      .sidebar.open {
+        left: 0;
+      }
+
+      .main {
+        margin-left: 0;
+        padding: 20px;
+      }
+
+      .history-item {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">AI IT Buddy</div>
+
+    <a href="dashboard.html">Dashboard</a>
+    <a href="chat.html">New Chat</a>
+    <a href="search.html">Search</a>
+    <a href="history.html" class="active">Chat History</a>
+    <a href="guide.html">Troubleshooting Guide</a>
+    <a href="support.html">Contact IT Support</a>
+    <a href="setting.html">Settings</a>
+
+    <button onclick="toggleTheme()">Dark / Light Mode</button>
+    <button onclick="logout()">Logout</button>
+  </aside>
+
+  <main class="main" id="main">
+
+    <div class="topbar">
+      <button class="menu-btn" onclick="toggleMenu()">☰</button>
+      <div>
+        <h1>Chat History</h1>
+        <p class="subtitle">View and manage your previous conversations.</p>
+      </div>
+    </div>
+
+    <div id="historyList" class="history-list"></div>
+
+  </main>
+
+  <script>
+    // Load saved theme
+    const savedTheme = localStorage.getItem("aiITBuddyTheme");
+
+    if (savedTheme === "dark") {
+      document.body.classList.add("dark");
+    }
+
+    function toggleMenu() {
+      const sidebar = document.getElementById("sidebar");
+      const main = document.getElementById("main");
+
+      if (window.innerWidth <= 700) {
+        sidebar.classList.toggle("open");
+      } else {
+        sidebar.classList.toggle("closed");
+        main.classList.toggle("expanded");
+      }
+    }
+
+    function toggleTheme() {
+      document.body.classList.toggle("dark");
+
+      const theme = document.body.classList.contains("dark")
+        ? "dark"
+        : "light";
+
+      localStorage.setItem("aiITBuddyTheme", theme);
+    }
+
+    function logout() {
+      localStorage.removeItem("aiItBuddyCurrentUser");
+      localStorage.removeItem("aiITBuddyLoggedIn");
+      window.location.href = "login.html";
+    }
+
+    function loadHistory() {
+      const chats = JSON.parse(
+        localStorage.getItem("aiITBuddyChats") || "{}"
+      );
+
+      const historyList = document.getElementById("historyList");
+      historyList.innerHTML = "";
+
+      const chatIds = Object.keys(chats);
+
+      if (chatIds.length === 0) {
+        historyList.innerHTML =
+          '<div class="empty">No chat history yet. Start a new conversation!</div>';
+        return;
+      }
+
+      chatIds.reverse().forEach(chatId => {
+        const messages = chats[chatId];
+
+        if (!Array.isArray(messages)) return;
+
+        const firstUserMessage = messages.find(
+          message => message.sender === "user"
+        );
+
+        const previewMessage = firstUserMessage
+          ? firstUserMessage.text
+          : "New conversation";
+
+        const item = document.createElement("div");
+        item.className = "history-item";
+
+        const info = document.createElement("div");
+        info.className = "history-info";
+
+        const title = document.createElement("div");
+        title.className = "history-title";
+        title.textContent = previewMessage.length > 45
+          ? previewMessage.substring(0, 45) + "..."
+          : previewMessage;
+
+        const preview = document.createElement("div");
+        preview.className = "history-preview";
+        preview.textContent =
+          messages.length + " messages in this conversation";
+
+        info.appendChild(title);
+        info.appendChild(preview);
+
+        const actions = document.createElement("div");
+        actions.className = "actions";
+
+        const openButton = document.createElement("button");
+        openButton.className = "open-btn";
+        openButton.textContent = "Open Chat";
+
+        openButton.onclick = function() {
+          localStorage.setItem("aiITBuddyActiveChat", chatId);
+          window.location.href = "chat.html";
+        };
+
+        const deleteButton = document.createElement("button");
+        deleteButton.className = "delete-btn";
+        deleteButton.textContent = "Delete";
+
+        deleteButton.onclick = function() {
+          deleteChat(chatId);
+        };
+
+        actions.appendChild(openButton);
+        actions.appendChild(deleteButton);
+
+        item.appendChild(info);
+        item.appendChild(actions);
+
+        historyList.appendChild(item);
+      });
+    }
+
+    function deleteChat(chatId) {
+      const confirmed = confirm(
+        "Are you sure you want to delete this conversation?"
+      );
+
+      if (!confirmed) return;
+
+      const chats = JSON.parse(
+        localStorage.getItem("aiITBuddyChats") || "{}"
+      );
+
+      delete chats[chatId];
+
+      localStorage.setItem(
+        "aiITBuddyChats",
+        JSON.stringify(chats)
+      );
+
+      if (
+        localStorage.getItem("aiITBuddyActiveChat") === chatId
+      ) {
+        localStorage.removeItem("aiITBuddyActiveChat");
+      }
+
+      loadHistory();
+    }
+
+    loadHistory();
+  </script>
+
+</body>
+</html>

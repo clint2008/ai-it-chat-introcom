@@ -1,0 +1,455 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI IT Buddy | Chat</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<style>
+:root {
+    --bg:#f4f7fb;
+    --card:#ffffff;
+    --text:#172033;
+    --muted:#718096;
+    --primary:#2563eb;
+    --border:#e5e7eb;
+}
+body.dark {
+    --bg:#101827;
+    --card:#1e293b;
+    --text:#f1f5f9;
+    --muted:#94a3b8;
+    --border:#334155;
+}
+* {box-sizing:border-box}
+body {
+    margin:0;
+    background:var(--bg);
+    color:var(--text);
+    font-family:Arial,sans-serif;
+}
+.topbar {
+    height:65px;
+    background:var(--card);
+    border-bottom:1px solid var(--border);
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:0 20px;
+}
+.brand {color:var(--primary);font-weight:bold;font-size:20px}
+.menu-btn {
+    border:0;background:none;color:var(--text);
+    font-size:25px;cursor:pointer;margin-right:12px;
+}
+.layout {display:flex;height:calc(100vh - 65px)}
+.sidebar {
+    width:245px;
+    background:var(--card);
+    border-right:1px solid var(--border);
+    padding:20px 14px;
+    flex-shrink:0;
+}
+.sidebar a,.sidebar button {
+    display:block;width:100%;padding:12px;
+    border:0;border-radius:8px;background:none;
+    color:var(--text);text-decoration:none;
+    text-align:left;margin-bottom:6px;
+}
+.sidebar a:hover,.sidebar button:hover,.active {
+    background:#eaf1ff!important;color:#2563eb!important;
+}
+body.dark .sidebar a:hover,
+body.dark .sidebar button:hover,
+body.dark .active {
+    background:#293c5a!important;color:#93c5fd!important;
+}
+.menu-title {
+    color:var(--muted);font-size:11px;
+    font-weight:bold;margin:22px 10px 10px;
+}
+.chat-area {
+    flex:1;min-width:0;display:flex;flex-direction:column;
+}
+.chat-header {
+    background:var(--card);padding:15px 22px;
+    border-bottom:1px solid var(--border);
+    display:flex;justify-content:space-between;align-items:center;
+}
+.online {color:#16a34a;font-size:13px}
+.messages {
+    flex:1;overflow-y:auto;padding:25px;
+}
+.welcome {
+    max-width:650px;margin:45px auto;text-align:center;
+}
+.robot {font-size:55px}
+.welcome h2 {font-weight:bold;margin:15px 0}
+.welcome p {color:var(--muted)}
+.message {
+    max-width:750px;margin:12px auto;
+    display:flex;
+}
+.message.user {justify-content:flex-end}
+.bubble {
+    padding:13px 16px;border-radius:14px;
+    max-width:80%;line-height:1.5;
+    white-space:pre-wrap;overflow-wrap:anywhere;
+}
+.bot .bubble {background:var(--card);border:1px solid var(--border)}
+.user .bubble {background:var(--primary);color:white}
+.input-area {
+    background:var(--card);border-top:1px solid var(--border);
+    padding:15px 20px;
+}
+.input-box {
+    max-width:850px;margin:auto;
+    display:flex;gap:8px;align-items:center;
+    border:1px solid var(--border);border-radius:13px;
+    padding:8px;background:var(--bg);
+}
+.input-box textarea {
+    flex:1;resize:none;border:0;outline:none;
+    background:transparent;color:var(--text);
+    padding:10px;max-height:120px;font-size:15px;
+}
+.action-btn {
+    border:0;background:transparent;color:var(--primary);
+    font-size:21px;padding:8px;cursor:pointer;
+}
+.send-btn {
+    background:var(--primary);color:white;
+    border:0;border-radius:9px;padding:10px 15px;
+}
+.hint {
+    text-align:center;color:var(--muted);
+    font-size:11px;margin-top:8px;
+}
+.preview {
+    max-width:850px;margin:0 auto 10px;
+}
+.preview img {max-width:130px;border-radius:9px}
+@media(max-width:768px) {
+    .sidebar {
+        position:fixed;top:65px;bottom:0;left:-260px;
+        z-index:20;transition:.25s;overflow:auto;
+    }
+    .sidebar.show {left:0}
+    .layout {height:calc(100vh - 65px)}
+    .messages {padding:15px}
+    .welcome {margin:35px auto}
+    .input-area {padding:10px}
+}
+</style>
+</head>
+
+<body>
+
+<header class="topbar">
+    <div>
+        <button class="menu-btn" onclick="toggleMenu()">☰</button>
+        <span class="brand">AI IT Buddy 🤖</span>
+    </div>
+    <span class="online">● Online</span>
+</header>
+
+<div class="layout">
+
+<aside class="sidebar" id="sidebar">
+    <div class="menu-title">MAIN MENU</div>
+    <a href="dashboard.html">🏠 Dashboard</a>
+    <a href="chat.html" class="active">➕ New Chat</a>
+    <a href="search.html">🔎 Search</a>
+    <a href="history.html">🕘 History</a>
+
+    <div class="menu-title">SUPPORT</div>
+    <a href="guide.html">🛠 Troubleshooting Guide</a>
+    <a href="support.html">🎫 Contact IT / Support</a>
+
+    <div class="menu-title">ACCOUNT</div>
+    <a href="setting.html">⚙ Settings / Profile</a>
+    <button onclick="toggleTheme()">🌙 / ☀ Change Theme</button>
+    <button onclick="logout()">🚪 Logout</button>
+</aside>
+
+<main class="chat-area">
+
+    <div class="chat-header">
+        <div>
+            <strong>AI IT Buddy</strong><br>
+            <small style="color:var(--muted)">Student Help Desk Assistant</small>
+        </div>
+        <button class="btn btn-outline-primary btn-sm" onclick="newChat()">
+            + New Chat
+        </button>
+    </div>
+
+    <div class="messages" id="messages">
+        <div class="welcome" id="welcome">
+            <div class="robot">🤖</div>
+            <h2>Hi! I'm AI IT Buddy.</h2>
+            <p>
+                Your friendly student assistant. Ask me about IT problems,
+                school concerns, or anything you'd like to talk about.
+            </p>
+        </div>
+    </div>
+
+    <div class="input-area">
+        <div class="preview" id="preview"></div>
+
+        <div class="input-box">
+            <button class="action-btn" title="Upload image"
+                onclick="document.getElementById('imageInput').click()">📎</button>
+
+            <input type="file" id="imageInput" accept="image/*"
+                hidden onchange="previewImage(event)">
+
+            <textarea id="userInput" rows="1"
+                placeholder="Message AI IT Buddy..."
+                onkeydown="handleEnter(event)"></textarea>
+
+            <button class="action-btn" title="Voice input"
+                onclick="startVoice()">🎤</button>
+
+            <button class="send-btn" onclick="sendMessage()">➤</button>
+        </div>
+
+        <div class="hint">
+            AI IT Buddy can make mistakes. Check important technical information.
+        </div>
+    </div>
+
+</main>
+</div>
+
+<script>
+const messages = document.getElementById("messages");
+const input = document.getElementById("userInput");
+const preview = document.getElementById("preview");
+
+let selectedImage = null;
+let currentChatId = localStorage.getItem("aiITBuddyActiveChat");
+
+if (!currentChatId) {
+    currentChatId = "chat-" + Date.now();
+    localStorage.setItem("aiITBuddyActiveChat", currentChatId);
+}
+
+function getChats() {
+    return JSON.parse(localStorage.getItem("aiITBuddyChats") || "{}");
+}
+
+function saveChats(chats) {
+    localStorage.setItem("aiITBuddyChats", JSON.stringify(chats));
+}
+
+function loadChat() {
+    const chats = getChats();
+    const history = chats[currentChatId] || [];
+
+    if (history.length === 0) return;
+
+    document.getElementById("welcome")?.remove();
+
+    history.forEach(item => {
+        addBubble(item.text, item.sender, false);
+    });
+}
+
+function addBubble(text, sender, save = true) {
+    document.getElementById("welcome")?.remove();
+
+    const row = document.createElement("div");
+    row.className = "message " + sender;
+
+    const bubble = document.createElement("div");
+    bubble.className = "bubble";
+    bubble.textContent = text;
+
+    row.appendChild(bubble);
+    messages.appendChild(row);
+    messages.scrollTop = messages.scrollHeight;
+
+    if (save) {
+        const chats = getChats();
+        if (!chats[currentChatId]) chats[currentChatId] = [];
+
+        chats[currentChatId].push({text, sender});
+        saveChats(chats);
+    }
+}
+
+function sendMessage() {
+    const text = input.value.trim();
+
+    if (!text && !selectedImage) return;
+
+    const fullMessage = text +
+        (selectedImage ? "\n[Image attached: " + selectedImage.name + "]" : "");
+
+    addBubble(fullMessage, "user");
+
+    input.value = "";
+    input.style.height = "auto";
+    selectedImage = null;
+    preview.innerHTML = "";
+
+    setTimeout(() => {
+        addBubble(getResponse(text), "bot");
+    }, 500);
+}
+
+function getResponse(text) {
+    const q = text.toLowerCase();
+
+    if (!text.trim()) {
+        return "I received your image. Please describe what you want me to check about it.";
+    }
+
+    if (/kapoy|tired|stress|bad day|sad|problema|problem|rant|frustrated/.test(q)) {
+        return "I'm sorry your day has been difficult. You can share what's bothering you here. Would you prefer to just talk, receive some advice, or work on a solution?";
+    }
+
+    if (/hello|hi|hey|kumusta|kamusta|maayong buntag/.test(q)) {
+        if (/kumusta|kamusta|maayong/.test(q))
+            return "Maayo ra ko! Kumusta man ka? Unsa akong ikatabang nimo karon?";
+        return "Hello! Welcome to AI IT Buddy. What can I help you with today?";
+    }
+
+    if (/wifi|internet|connection|connectivity/.test(q)) {
+        return "Let's check your internet connection:\n\n1. Check if Wi-Fi is enabled.\n2. Make sure you're connected to the correct network.\n3. Restart your router if you have permission.\n4. Try opening another website.\n\nDoes the connection problem happen on one device or all your devices?";
+    }
+
+    if (/slow|lag|hang|performance/.test(q)) {
+        return "Let's check your device performance:\n\n1. Close applications you aren't using.\n2. Restart your device.\n3. Check available storage space.\n4. Check whether updates are pending.\n\nWhen does your device usually become slow?";
+    }
+
+    if (/printer|printing/.test(q)) {
+        return "Let's check your printer:\n\n1. Check its power and connection.\n2. Make sure paper is loaded.\n3. Check whether the correct printer is selected.\n4. Review the printer queue for stuck jobs.\n\nWhat error message are you seeing?";
+    }
+
+    if (/password|account|login|log in/.test(q)) {
+        return "For login problems, check that your email and password are correct. If you forgot your password, use the official password recovery option. What happens when you try to log in?";
+    }
+
+    if (/school|assignment|homework|presentation|exam/.test(q)) {
+        return "I can help you with school-related concerns! Tell me what subject or assignment you're working on, and we'll take it one step at a time.";
+    }
+
+    if (/advice|unsa akong buhaton|what should i do/.test(q)) {
+        return "I can help you think through it. Tell me a little more about the situation so we can consider some possible next steps.";
+    }
+
+    if (/bisaya|cebuano|istorya/.test(q)) {
+        return "Sige! Pwede ra ta mag-Bisaya. Unsa imong gusto hisgutan o unsay akong ikatabang nimo?";
+    }
+
+    if (/thank you|thanks|salamat/.test(q)) {
+        return "You're welcome! I'm glad I could help. Feel free to ask another question.";
+    }
+
+    return "Thanks for sharing that with me! I want to understand your concern better. Can you tell me a little more so I can give you a helpful response?";
+}
+
+function handleEnter(event) {
+    if (event.key === "Enter" && !event.shiftKey) {
+        event.preventDefault();
+        sendMessage();
+    }
+}
+
+function newChat() {
+    currentChatId = "chat-" + Date.now();
+    localStorage.setItem("aiITBuddyActiveChat", currentChatId);
+    messages.innerHTML = `
+        <div class="welcome" id="welcome">
+            <div class="robot">🤖</div>
+            <h2>New conversation!</h2>
+            <p>What would you like to talk about today?</p>
+        </div>`;
+    input.value = "";
+    selectedImage = null;
+    preview.innerHTML = "";
+}
+
+function previewImage(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    selectedImage = file;
+    const reader = new FileReader();
+
+    reader.onload = function(e) {
+        preview.innerHTML = `
+            <img src="${e.target.result}" alt="Image preview">
+            <button class="btn btn-sm btn-outline-danger ms-2"
+                onclick="removeImage()">Remove</button>`;
+    };
+
+    reader.readAsDataURL(file);
+}
+
+function removeImage() {
+    selectedImage = null;
+    preview.innerHTML = "";
+    document.getElementById("imageInput").value = "";
+}
+
+function startVoice() {
+    const SpeechRecognition =
+        window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    if (!SpeechRecognition) {
+        alert("Voice input is not supported by this browser. Try Chrome.");
+        return;
+    }
+
+    const recognition = new SpeechRecognition();
+    recognition.lang = "en-US";
+    recognition.interimResults = false;
+
+    recognition.onresult = function(event) {
+        input.value += event.results[0][0].transcript;
+        input.focus();
+    };
+
+    recognition.onerror = function() {
+        alert("Voice input could not be completed. Please try again.");
+    };
+
+    recognition.start();
+}
+
+function toggleMenu() {
+    document.getElementById("sidebar").classList.toggle("show");
+}
+
+function toggleTheme() {
+    document.body.classList.toggle("dark");
+
+    localStorage.setItem(
+        "aiITBuddyTheme",
+        document.body.classList.contains("dark") ? "dark" : "light"
+    );
+}
+
+if (localStorage.getItem("aiITBuddyTheme") === "dark") {
+    document.body.classList.add("dark");
+}
+
+function logout() {
+    if (confirm("Are you sure you want to log out?")) {
+        localStorage.removeItem("aiITBuddyLoggedIn");
+        window.location.href = "login.html";
+    }
+}
+
+loadChat();
+</script>
+
+</body>
+</html>

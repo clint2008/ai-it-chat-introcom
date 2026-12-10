@@ -1,0 +1,390 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IT Support | AI IT Buddy</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      background: #f4f6fb;
+      color: #202536;
+      min-height: 100vh;
+    }
+
+    body.dark {
+      background: #151923;
+      color: #f1f3f8;
+    }
+
+    .sidebar {
+      width: 245px;
+      height: 100vh;
+      position: fixed;
+      top: 0;
+      left: 0;
+      background: #202b43;
+      color: white;
+      padding: 25px 15px;
+      transition: 0.3s;
+      z-index: 10;
+    }
+
+    .brand {
+      font-size: 22px;
+      font-weight: bold;
+      margin: 5px 10px 30px;
+    }
+
+    .sidebar a,
+    .sidebar button {
+      display: block;
+      width: 100%;
+      padding: 13px 15px;
+      margin: 5px 0;
+      border: none;
+      border-radius: 8px;
+      color: #dce4f5;
+      background: transparent;
+      text-decoration: none;
+      text-align: left;
+      font-size: 15px;
+      cursor: pointer;
+    }
+
+    .sidebar a:hover,
+    .sidebar button:hover,
+    .sidebar a.active {
+      background: #344563;
+      color: white;
+    }
+
+    .main {
+      margin-left: 245px;
+      padding: 30px;
+      transition: 0.3s;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      margin-bottom: 30px;
+    }
+
+    .menu-btn {
+      border: none;
+      background: #202b43;
+      color: white;
+      padding: 10px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 20px;
+    }
+
+    h1 {
+      font-size: 27px;
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      color: #737d91;
+    }
+
+    body.dark .subtitle {
+      color: #aeb8ca;
+    }
+
+    .support-card {
+      background: white;
+      max-width: 750px;
+      padding: 28px;
+      border-radius: 12px;
+      box-shadow: 0 3px 12px #0000000d;
+    }
+
+    body.dark .support-card {
+      background: #222a39;
+      color: #f1f3f8;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    label {
+      display: block;
+      font-weight: bold;
+      margin-bottom: 8px;
+    }
+
+    input,
+    select,
+    textarea {
+      width: 100%;
+      padding: 13px;
+      border: 1px solid #d8deea;
+      border-radius: 8px;
+      font-size: 15px;
+      outline: none;
+      background: white;
+      color: #202536;
+    }
+
+    textarea {
+      min-height: 130px;
+      resize: vertical;
+    }
+
+    body.dark input,
+    body.dark select,
+    body.dark textarea {
+      background: #151923;
+      border-color: #46516a;
+      color: white;
+    }
+
+    .submit-btn {
+      border: none;
+      padding: 13px 22px;
+      border-radius: 8px;
+      background: #4169e1;
+      color: white;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .submit-btn:hover {
+      background: #3154c5;
+    }
+
+    .notice {
+      margin-top: 18px;
+      padding: 14px;
+      border-radius: 8px;
+      background: #e8f2ff;
+      color: #234b83;
+      display: none;
+      line-height: 1.5;
+    }
+
+    body.dark .notice {
+      background: #263b58;
+      color: #dceaff;
+    }
+
+    .sidebar.closed {
+      left: -245px;
+    }
+
+    .main.expanded {
+      margin-left: 0;
+    }
+
+    @media (max-width: 700px) {
+      .sidebar {
+        left: -245px;
+      }
+
+      .sidebar.open {
+        left: 0;
+      }
+
+      .main {
+        margin-left: 0;
+        padding: 20px;
+      }
+
+      .support-card {
+        padding: 20px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">AI IT Buddy</div>
+
+    <a href="dashboard.html">Dashboard</a>
+    <a href="chat.html">New Chat</a>
+    <a href="search.html">Search</a>
+    <a href="history.html">Chat History</a>
+    <a href="guide.html">Troubleshooting Guide</a>
+    <a href="support.html" class="active">Contact IT Support</a>
+    <a href="setting.html">Settings</a>
+
+    <button onclick="toggleTheme()">Dark / Light Mode</button>
+    <button onclick="logout()">Logout</button>
+  </aside>
+
+  <main class="main" id="main">
+
+    <div class="topbar">
+      <button class="menu-btn" onclick="toggleMenu()">☰</button>
+
+      <div>
+        <h1>Contact IT Support</h1>
+        <p class="subtitle">
+          Submit a request when you need help with a technical problem.
+        </p>
+      </div>
+    </div>
+
+    <section class="support-card">
+
+      <form id="supportForm">
+
+        <div class="form-group">
+          <label for="studentName">Student Name</label>
+          <input
+            type="text"
+            id="studentName"
+            placeholder="Enter your full name"
+            required
+          >
+        </div>
+
+        <div class="form-group">
+          <label for="studentEmail">Email Address</label>
+          <input
+            type="email"
+            id="studentEmail"
+            placeholder="Enter your email address"
+            required
+          >
+        </div>
+
+        <div class="form-group">
+          <label for="problemType">Problem Category</label>
+          <select id="problemType" required>
+            <option value="">Select a problem category</option>
+            <option>Internet Connection</option>
+            <option>Computer Performance</option>
+            <option>Software Problem</option>
+            <option>Printer Problem</option>
+            <option>Login or Account Problem</option>
+            <option>Hardware Problem</option>
+            <option>Other</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="priority">Priority</label>
+          <select id="priority" required>
+            <option value="">Select priority</option>
+            <option>Low</option>
+            <option>Medium</option>
+            <option>High</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="description">Describe Your Problem</label>
+          <textarea
+            id="description"
+            placeholder="Explain your technical problem..."
+            required
+          ></textarea>
+        </div>
+
+        <button type="submit" class="submit-btn">
+          Submit Request
+        </button>
+
+        <div class="notice" id="notice"></div>
+
+      </form>
+
+    </section>
+
+  </main>
+
+  <script>
+    // Load saved theme
+    const savedTheme = localStorage.getItem("aiITBuddyTheme");
+
+    if (savedTheme === "dark") {
+      document.body.classList.add("dark");
+    }
+
+    function toggleMenu() {
+      const sidebar = document.getElementById("sidebar");
+      const main = document.getElementById("main");
+
+      if (window.innerWidth <= 700) {
+        sidebar.classList.toggle("open");
+      } else {
+        sidebar.classList.toggle("closed");
+        main.classList.toggle("expanded");
+      }
+    }
+
+    function toggleTheme() {
+      document.body.classList.toggle("dark");
+
+      const theme = document.body.classList.contains("dark")
+        ? "dark"
+        : "light";
+
+      localStorage.setItem("aiITBuddyTheme", theme);
+    }
+
+    function logout() {
+      localStorage.removeItem("aiItBuddyCurrentUser");
+      localStorage.removeItem("aiITBuddyLoggedIn");
+      window.location.href = "login.html";
+    }
+
+    // Demo support request storage
+    document.getElementById("supportForm").addEventListener(
+      "submit",
+      function(event) {
+        event.preventDefault();
+
+        const request = {
+          id: "REQ-" + Date.now(),
+          name: document.getElementById("studentName").value.trim(),
+          email: document.getElementById("studentEmail").value.trim(),
+          category: document.getElementById("problemType").value,
+          priority: document.getElementById("priority").value,
+          description: document.getElementById("description").value.trim(),
+          date: new Date().toLocaleString(),
+          status: "Pending"
+        };
+
+        const requests = JSON.parse(
+          localStorage.getItem("aiITBuddySupportRequests") || "[]"
+        );
+
+        requests.push(request);
+
+        localStorage.setItem(
+          "aiITBuddySupportRequests",
+          JSON.stringify(requests)
+        );
+
+        const notice = document.getElementById("notice");
+
+        notice.style.display = "block";
+        notice.textContent =
+          "Your demo request has been saved. Reference: " + request.id +
+          ". This prototype does not yet send the request to IT staff.";
+
+        this.reset();
+      }
+    );
+  </script>
+
+</body>
+</html>
